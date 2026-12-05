@@ -7,7 +7,7 @@
     <AssemblyName>Uconomy.OpenMod</AssemblyName>
     <RootNamespace>Uconomy.OpenMod</RootNamespace>
     <PackageId>Uconomy.OpenMod</PackageId>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Authors>Nasiva</Authors>
     <Description>Async pooled MySQL economy plugin and native IEconomyProvider for Unturned OpenMod with in-memory caching, atomic transfers, batched role salaries, and optional XP sync. Author: Nasiva | Discord: nasiva</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
