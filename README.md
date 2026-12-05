@@ -1,19 +1,19 @@
-# 💰 Uconomy.OpenMod
+# Uconomy.OpenMod
 
 **Fast MySQL economy with cached balances, safe transfers and role salaries.**
 
 ![OpenMod](https://img.shields.io/badge/OpenMod-3.8%2B-7c3aed?style=for-the-badge) [![NuGet](https://img.shields.io/nuget/v/Uconomy.OpenMod?style=for-the-badge&color=16a34a)](https://www.nuget.org/packages/Uconomy.OpenMod) [![License](https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge)](https://github.com/NasivaTR/Uconomy.OpenMod/blob/main/LICENSE)
 
-[**⬇️ Download**](https://github.com/NasivaTR/Uconomy.OpenMod/releases/latest) · [RocketMod version](https://github.com/NasivaTR/Uconomy)
+[**Download**](https://github.com/NasivaTR/Uconomy.OpenMod/releases/latest) · [RocketMod version](https://github.com/NasivaTR/Uconomy)
 
-## ✨ Features
+## Features
 
 - Pooled async MySQL with an in-memory balance cache.
 - Atomic transfers that can never go negative.
 - Batched salaries by role and optional experience sync.
 - Registers as an OpenMod `IEconomyProvider`, so shop plugins work with it.
 
-## ⚡ Setup
+## Setup
 
 ```text
 openmod install Uconomy.OpenMod
@@ -22,7 +22,7 @@ openmod reload
 
 Settings are created in `OpenMod/plugins/Uconomy.OpenMod/`. Manual install: put the DLL files from [Releases](https://github.com/NasivaTR/Uconomy.OpenMod/releases/latest) into `OpenMod/plugins/`.
 
-## 🎮 Commands
+## Commands
 
 | Command | Permission | What it does |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Permission example:
 - Uconomy.OpenMod:commands.setmoney
 ```
 
-## ⚙️ Configuration
+## Configuration
 
 `config.yaml`
 
@@ -93,7 +93,7 @@ messageColor: "#4ade80"
 chatIconUrl: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1fa99.png"
 ```
 
-## 💬 Translations
+## Translations
 
 `translations.yaml`
 
@@ -117,11 +117,11 @@ salary_received: "<color=#4ade80><b>[Uconomy]</b></color> <color=#e2e8f0>Payday!
 database_error: "<color=#f87171><b>[Uconomy]</b></color> <color=#e2e8f0>Economy database is temporarily unavailable.</color>"
 ```
 
-## 📌 Good to Know
+## Good to Know
 
 - Needs a reachable MySQL or MariaDB server. The table is created automatically.
 
-## 🤝 Support & Contact
+## Support & Contact
 
 Discord: `nasiva` · [Report an issue](https://github.com/NasivaTR/Uconomy.OpenMod/issues)
 
