@@ -1,0 +1,36 @@
+# General
+debugMode: false
+
+# MySQL Database
+databaseHost: "localhost"
+databasePort: 3306
+databaseName: "unturned"
+databaseUsername: "unturned"
+databasePassword: "password"
+databaseTable: "economy_accounts"
+maxPoolSize: 20
+connectionTimeoutSeconds: 5
+
+# Currency
+initialBalance: 100
+currencyName: "Credits"
+currencySymbol: "$"
+
+# Experience Sync
+syncExperience: false
+experienceSyncIntervalSeconds: 10
+
+# Group Salaries
+enableSalaries: false
+salaryIntervalSeconds: 900
+salaryTiers:
+  - groupId: "default"
+    amount: 15
+  - groupId: "vip"
+    amount: 40
+  - groupId: "moderator"
+    amount: 60
+
+# Chat Formatting
+messageColor: "#4ade80"
+chatIconUrl: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1fa99.png"

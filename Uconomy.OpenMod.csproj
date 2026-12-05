@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Uconomy.OpenMod</AssemblyName>
+    <RootNamespace>Uconomy.OpenMod</RootNamespace>
+    <PackageId>Uconomy.OpenMod</PackageId>
+    <Version>1.0.1</Version>
+    <Authors>Nasiva</Authors>
+    <Description>Async pooled MySQL economy plugin and native IEconomyProvider for Unturned OpenMod with in-memory caching, atomic transfers, batched role salaries, and optional XP sync. Author: Nasiva | Discord: nasiva</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>openmod openmod-plugin unturned</PackageTags>
+    <PackageProjectUrl>https://github.com/NasivaTR/Uconomy.OpenMod</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/NasivaTR/Uconomy.OpenMod</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <EmbeddedResource Include="config.yaml" />
+    <EmbeddedResource Include="translations.yaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MySqlConnector" Version="2.6.1" GeneratePathProperty="true" />
+    <PackageReference Include="OpenMod.Unturned" Version="3.8.10" ExcludeAssets="runtime" />
+    <PackageReference Include="RestoreMonarchy.UnturnedRedist" Version="3.26.3.16" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <Target Name="CopyMySqlConnector" AfterTargets="Build" Condition="'$(PkgMySqlConnector)' != ''">
+    <Copy SourceFiles="$(PkgMySqlConnector)\lib\netstandard2.1\MySqlConnector.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
