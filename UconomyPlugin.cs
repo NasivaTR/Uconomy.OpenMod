@@ -16,8 +16,8 @@ namespace Uconomy.OpenMod
         private readonly IConfiguration _configuration;
         private readonly ILogger<UconomyPlugin> _logger;
         private readonly IEconomyDatabaseService _database;
-        private readonly SalaryBatchService _salaryBatch;
-        private readonly ExperienceSyncService _experienceSync;
+        private readonly ISalaryBatchService _salaryBatch;
+        private readonly IExperienceSyncService _experienceSync;
 
         public IEconomyDatabaseService Database => _database;
 
@@ -25,8 +25,8 @@ namespace Uconomy.OpenMod
             IConfiguration configuration,
             ILogger<UconomyPlugin> logger,
             IEconomyDatabaseService database,
-            SalaryBatchService salaryBatch,
-            ExperienceSyncService experienceSync,
+            ISalaryBatchService salaryBatch,
+            IExperienceSyncService experienceSync,
             IServiceProvider serviceProvider) : base(serviceProvider)
         {
             _configuration = configuration;
@@ -36,9 +36,10 @@ namespace Uconomy.OpenMod
             _experienceSync = experienceSync;
         }
 
-        protected override UniTask OnLoadAsync()
+        protected override async UniTask OnLoadAsync()
         {
-            Task.Run(() => _database.InitializeSchemaAsync());
+            _ = Task.Run(() => _database.InitializeSchemaAsync());
+            await UniTask.SwitchToMainThread();
             _salaryBatch.Start();
             _experienceSync.Start();
 
@@ -46,8 +47,6 @@ namespace Uconomy.OpenMod
             {
                 _logger.LogInformation("Uconomy.OpenMod loaded.");
             }
-
-            return UniTask.CompletedTask;
         }
 
         protected override UniTask OnUnloadAsync()

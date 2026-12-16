@@ -19,7 +19,7 @@ namespace Uconomy.OpenMod.Commands
     public class SendMoneyCommand : UnturnedCommand
     {
         private readonly IEconomyDatabaseService _database;
-        private readonly ExperienceSyncService _experienceSync;
+        private readonly IExperienceSyncService _experienceSync;
         private readonly IUserManager _userManager;
         private readonly IConfiguration _configuration;
         private readonly IStringLocalizer _localizer;
@@ -27,7 +27,7 @@ namespace Uconomy.OpenMod.Commands
 
         public SendMoneyCommand(
             IEconomyDatabaseService database,
-            ExperienceSyncService experienceSync,
+            IExperienceSyncService experienceSync,
             IUserManager userManager,
             IConfiguration configuration,
             IStringLocalizer localizer,
@@ -57,7 +57,7 @@ namespace Uconomy.OpenMod.Commands
 
             if (targetUser != null && ulong.TryParse(targetUser.Id, out targetId))
             {
-                targetName = targetUser.DisplayName;
+                targetName = EconomyMessageHelper.Plain(targetUser.DisplayName);
             }
             else if (query.Length == 17 && ulong.TryParse(query, out targetId))
             {
@@ -75,7 +75,7 @@ namespace Uconomy.OpenMod.Commands
                 return;
             }
 
-            if (!decimal.TryParse(Context.Parameters[1], NumberStyles.Number, CultureInfo.InvariantCulture, out decimal amount) || amount <= 0m)
+            if (!decimal.TryParse(Context.Parameters[1], NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out decimal amount) || decimal.Round(amount, 2) <= 0m)
             {
                 await EconomyMessageHelper.SendAsync(Context.Actor, _configuration, _localizer["invalid_amount"]);
                 return;
@@ -127,7 +127,7 @@ namespace Uconomy.OpenMod.Commands
                         _experienceSync.SetPlayerExperienceSilently(receiver.Player.Player, ExperienceSyncService.ClampExperience(receiverNew));
                     }
                     await EconomyMessageHelper.SendAsync(receiver, _configuration,
-                        _localizer["sendmoney_received", new { Sender = playerSender.DisplayName, Amount = amount.ToString("N2"), Currency = currency }]);
+                        _localizer["sendmoney_received", new { Sender = EconomyMessageHelper.Plain(playerSender.DisplayName), Amount = amount.ToString("N2"), Currency = currency }]);
                 }
             }
             catch

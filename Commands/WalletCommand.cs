@@ -19,6 +19,8 @@ namespace Uconomy.OpenMod.Commands
 {
     internal static class EconomyMessageHelper
     {
+        public static string Plain(string text) => (text ?? string.Empty).Replace("<", string.Empty).Replace(">", string.Empty);
+
         public static async UniTask SendAsync(ICommandActor actor, IConfiguration configuration, string message)
         {
             if (actor is UnturnedUser user)
@@ -116,7 +118,7 @@ namespace Uconomy.OpenMod.Commands
                 bool isSelf = Context.Actor.Id == targetId.ToString();
                 string message = isSelf
                     ? _localizer["wallet_self", new { Balance = balance.ToString("N2"), Currency = currency }]
-                    : _localizer["wallet_other", new { Player = displayName, Balance = balance.ToString("N2"), Currency = currency }];
+                    : _localizer["wallet_other", new { Player = EconomyMessageHelper.Plain(displayName), Balance = balance.ToString("N2"), Currency = currency }];
 
                 await EconomyMessageHelper.SendAsync(Context.Actor, _configuration, message);
             }

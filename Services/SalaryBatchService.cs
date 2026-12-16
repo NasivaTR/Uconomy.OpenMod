@@ -22,8 +22,15 @@ namespace Uconomy.OpenMod.Services
         public decimal Amount { get; set; }
     }
 
+    [global::OpenMod.API.Ioc.Service]
+    public interface ISalaryBatchService
+    {
+        void Start();
+        void Stop();
+    }
+
     [PluginServiceImplementation(Lifetime = ServiceLifetime.Singleton)]
-    public sealed class SalaryBatchService : IDisposable
+    public sealed class SalaryBatchService : ISalaryBatchService, IDisposable
     {
         private readonly IConfiguration _configuration;
         private readonly IEconomyDatabaseService _database;

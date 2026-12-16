@@ -13,8 +13,17 @@ using Steamworks;
 
 namespace Uconomy.OpenMod.Services
 {
+    [global::OpenMod.API.Ioc.Service]
+    public interface IExperienceSyncService
+    {
+        void Start();
+        void Stop();
+        UniTask SyncPlayerOnJoinAsync(ulong steamId);
+        void SetPlayerExperienceSilently(Player player, uint experience);
+    }
+
     [PluginServiceImplementation(Lifetime = ServiceLifetime.Singleton)]
-    public sealed class ExperienceSyncService : IDisposable
+    public sealed class ExperienceSyncService : IExperienceSyncService, IDisposable
     {
         private readonly IConfiguration _configuration;
         private readonly IEconomyDatabaseService _database;
@@ -135,7 +144,7 @@ namespace Uconomy.OpenMod.Services
         {
             await UniTask.SwitchToMainThread(token);
             var ids = Provider.clients
-                .Where(c => c?.playerID != null)
+                .Where(c => c?.playerID is not null) // SteamPlayerID.operator== throws on null
                 .Select(c => c.playerID.steamID.m_SteamID)
                 .ToList();
 
@@ -177,7 +186,7 @@ namespace Uconomy.OpenMod.Services
 
         private void OnExperienceChanged(PlayerSkills skills, uint previousExperience)
         {
-            if (skills?.player?.channel?.owner?.playerID == null)
+            if (skills?.player?.channel?.owner?.playerID is null)
             {
                 return;
             }

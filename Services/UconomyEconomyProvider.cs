@@ -27,7 +27,7 @@ namespace Uconomy.OpenMod.Services
         public async Task<decimal> GetBalanceAsync(string ownerId, string ownerType)
         {
             ulong steamId = ParseSteamId(ownerId);
-            return await Database.GetBalanceAsync(steamId);
+            return await Database.GetBalanceAsync(steamId).ConfigureAwait(false);
         }
 
         public async Task<decimal> UpdateBalanceAsync(string ownerId, string ownerType, decimal changeAmount, string? reason)
@@ -36,7 +36,7 @@ namespace Uconomy.OpenMod.Services
             if (changeAmount < 0m)
             {
                 decimal amount = -changeAmount;
-                (bool success, _, decimal newBalance) = await Database.TryWithdrawAsync(steamId, amount, reason);
+                (bool success, _, decimal newBalance) = await Database.TryWithdrawAsync(steamId, amount, reason).ConfigureAwait(false);
                 if (!success)
                 {
                     throw new NotEnoughBalanceException("Insufficient balance.", newBalance);
@@ -44,14 +44,14 @@ namespace Uconomy.OpenMod.Services
                 return newBalance;
             }
 
-            (_, decimal updated) = await Database.AddBalanceAsync(steamId, changeAmount, reason);
+            (_, decimal updated) = await Database.AddBalanceAsync(steamId, changeAmount, reason).ConfigureAwait(false);
             return updated;
         }
 
         public async Task SetBalanceAsync(string ownerId, string ownerType, decimal balance)
         {
             ulong steamId = ParseSteamId(ownerId);
-            await Database.SetBalanceAsync(steamId, balance);
+            await Database.SetBalanceAsync(steamId, balance).ConfigureAwait(false);
         }
 
         private static ulong ParseSteamId(string ownerId)

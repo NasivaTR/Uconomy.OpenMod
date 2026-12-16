@@ -79,27 +79,47 @@ namespace Uconomy.OpenMod.Services
 
         public async Task InitializeSchemaAsync()
         {
-            try
-            {
-                string sql = $@"
-                    CREATE TABLE IF NOT EXISTS `{TableName}` (
-                        `steam_id` BIGINT UNSIGNED NOT NULL,
-                        `balance` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
-                        `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                        PRIMARY KEY (`steam_id`)
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
+            string sql = $@"
+                CREATE TABLE IF NOT EXISTS `{TableName}` (
+                    `steam_id` BIGINT UNSIGNED NOT NULL,
+                    `balance` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+                    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    PRIMARY KEY (`steam_id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
 
-                using var conn = new MySqlConnection(BuildConnectionString());
-                await conn.OpenAsync(_shutdownCts.Token).ConfigureAwait(false);
-                using var cmd = new MySqlCommand(sql, conn);
-                await cmd.ExecuteNonQueryAsync(_shutdownCts.Token).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
+            CancellationToken token = _shutdownCts.Token;
+            bool logged = false;
+            while (!token.IsCancellationRequested)
             {
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Uconomy MySQL initialization failed.");
+                try
+                {
+                    using var conn = new MySqlConnection(BuildConnectionString());
+                    await conn.OpenAsync(token).ConfigureAwait(false);
+                    using var cmd = new MySqlCommand(sql, conn);
+                    await cmd.ExecuteNonQueryAsync(token).ConfigureAwait(false);
+                    return;
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    if (!logged)
+                    {
+                        logged = true;
+                        _logger.LogError(ex, "Uconomy MySQL initialization failed. Retrying every 10 seconds.");
+                    }
+                }
+
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(10), token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
             }
         }
 
@@ -194,7 +214,7 @@ namespace Uconomy.OpenMod.Services
             decimal newBalance = result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
             _cache[steamId] = newBalance;
 
-            await EmitBalanceUpdatedAsync(steamId, oldBalance, newBalance, reason).ConfigureAwait(false);
+            RaiseBalanceUpdated(steamId, oldBalance, newBalance, reason);
             return (oldBalance, newBalance);
         }
 
@@ -256,7 +276,7 @@ namespace Uconomy.OpenMod.Services
                 oldBalance = newBalance + amount;
             }
 
-            await EmitBalanceUpdatedAsync(steamId, oldBalance, newBalance, reason).ConfigureAwait(false);
+            RaiseBalanceUpdated(steamId, oldBalance, newBalance, reason);
             return (true, oldBalance, newBalance);
         }
 
@@ -285,7 +305,7 @@ namespace Uconomy.OpenMod.Services
             await cmd.ExecuteNonQueryAsync(_shutdownCts.Token).ConfigureAwait(false);
 
             _cache[steamId] = clamped;
-            await EmitBalanceUpdatedAsync(steamId, oldBalance, clamped, "SetBalance").ConfigureAwait(false);
+            RaiseBalanceUpdated(steamId, oldBalance, clamped, "SetBalance");
             return (oldBalance, clamped);
         }
 
@@ -342,8 +362,8 @@ namespace Uconomy.OpenMod.Services
                 _cache[senderId] = senderNew;
                 _cache[receiverId] = receiverNew;
 
-                await EmitBalanceUpdatedAsync(senderId, senderOld, senderNew, $"Transfer to {receiverId}").ConfigureAwait(false);
-                await EmitBalanceUpdatedAsync(receiverId, receiverOld, receiverNew, $"Transfer from {senderId}").ConfigureAwait(false);
+                RaiseBalanceUpdated(senderId, senderOld, senderNew, $"Transfer to {receiverId}");
+                RaiseBalanceUpdated(receiverId, receiverOld, receiverNew, $"Transfer from {senderId}");
 
                 return (true, senderOld, senderNew, receiverOld, receiverNew);
             }
@@ -463,7 +483,9 @@ namespace Uconomy.OpenMod.Services
             return res != null && res != DBNull.Value ? Convert.ToDecimal(res) : 0m;
         }
 
-        private async Task EmitBalanceUpdatedAsync(ulong steamId, decimal oldBalance, decimal newBalance, string? reason)
+        // The event is raised on the main thread without making the caller wait for it: a plugin that
+        // waits for a balance change on the main thread would otherwise deadlock the server.
+        private void RaiseBalanceUpdated(ulong steamId, decimal oldBalance, decimal newBalance, string? reason)
         {
             UconomyPlugin? plugin = _pluginAccessor.Instance;
             if (plugin == null)
@@ -471,9 +493,19 @@ namespace Uconomy.OpenMod.Services
                 return;
             }
 
-            await UniTask.SwitchToMainThread();
-            var evt = new BalanceUpdatedEvent(steamId.ToString(), KnownActorTypes.Player, oldBalance, newBalance, reason);
-            await _eventBus.EmitAsync(plugin, this, evt);
+            UniTask.Void(async () =>
+            {
+                try
+                {
+                    await UniTask.SwitchToMainThread();
+                    var evt = new BalanceUpdatedEvent(steamId.ToString(), KnownActorTypes.Player, oldBalance, newBalance, reason);
+                    await _eventBus.EmitAsync(plugin, this, evt);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "A balance-changed event handler failed.");
+                }
+            });
         }
     }
 }

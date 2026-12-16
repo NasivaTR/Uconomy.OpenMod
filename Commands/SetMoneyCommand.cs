@@ -50,7 +50,7 @@ namespace Uconomy.OpenMod.Commands
 
             if (targetUser != null && ulong.TryParse(targetUser.Id, out targetId))
             {
-                targetName = targetUser.DisplayName;
+                targetName = EconomyMessageHelper.Plain(targetUser.DisplayName);
             }
             else if (query.Length == 17 && ulong.TryParse(query, out targetId))
             {
@@ -62,7 +62,7 @@ namespace Uconomy.OpenMod.Commands
                 return;
             }
 
-            if (!decimal.TryParse(Context.Parameters[1], NumberStyles.Number, CultureInfo.InvariantCulture, out decimal amount) || amount < 0m)
+            if (!decimal.TryParse(Context.Parameters[1], NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out decimal amount) || amount < 0m)
             {
                 await EconomyMessageHelper.SendAsync(Context.Actor, _configuration, _localizer["setmoney_invalid_amount"]);
                 return;
